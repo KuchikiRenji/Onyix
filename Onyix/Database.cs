@@ -29,7 +29,7 @@ namespace Onyix
 
 		protected override void OnConfiguring(DbContextOptionsBuilder options)
 		{
-			string? connection = Variables.Database;
+			string? connection = Env.Database;
 
 			if (connection is null)
 				throw new Exception("Database connection string missing");

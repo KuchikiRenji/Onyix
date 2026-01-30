@@ -1,67 +1,142 @@
-# Onyix
+# Onyix — Open Source Discord Bot (C# / DSharpPlus)
 
-Onyix is an open-source general purpose Discord bot, written in C# using DSharpPlus.
-
-Please read `LICENSE.md`, `CODE_OF_CONDUCT.md` and `CONTRIBUTING.md` before contributing or forking for additional information.
+**Onyix** is a free, open-source Discord bot built in **C#** with **DSharpPlus**. It provides slash commands, server leveling and XP, moderation tools, and runs on .NET 7 with MySQL/MariaDB and Docker support. Self-host it on your own server or use it as a base for your own Discord bot.
 
 ---
 
-**Table of contents:**
+## Table of Contents
 
-1. [Quick start](#1-quick-start)
+- [Features](#features)
+- [Requirements](#requirements)
+- [Quick Start](#quick-start)
+- [Configuration](#configuration)
+- [Debugging with Docker](#debugging-with-docker)
+- [Deploying with Docker](#deploying-with-docker)
+- [Environment Variables](#environment-variables)
+- [Contributing & License](#contributing--license)
+- [Author & Contact](#author--contact)
 
-2. [Debugging containers](#2-debugging-containers)
+---
 
-3. [Deploying containers](#3-deploying-containers)
+## Features
 
-4. [Variables](#4-variables)
+- **Slash commands** — `/about`, `/level`, `/lock`, `/roll`, `/settings` for info, leveling, moderation, and fun
+- **XP & leveling** — Per-server XP from messages, configurable via guild settings
+- **MySQL / MariaDB** — Persistent storage with Entity Framework Core
+- **Docker** — Run and debug in containers; ready for production deployment
+- **NLog** — Structured logging for debugging and monitoring
+- **GPL-3.0** — Open source; use, modify, and share
 
-## 1. Quick start
+---
 
-Prerequisites:
+## Requirements
 
-- If using Visual Studio, must be 2022 or newer
-- .NET SDK or .NET Desktop Development workload for Visual Studio
-- .NET 7 runtime
+- **.NET 7** SDK (or .NET 7 runtime if only running)
+- **Visual Studio 2022** or newer (optional; any editor + CLI works)
+- **MySQL or MariaDB** — database must not exist beforehand (created by the app)
+- **Docker** (optional) — for containerized run and deployment
 
-Clone and restore the repository (`dotnet restore`).
+---
 
-To set variables, you can either use environment variables or user secrets. To set a user secret, open a terminal in the project directory and use the command `dotnet user-secrets set "NAME" "VALUE"`.
+## Quick Start
 
-Set the `TOKEN` variable to your Discord bot account token. You can also set the `GUILD` variable to the ID of your testing/debugging guild.
+1. **Clone and restore**
 
-Next, set the `DATABASE` variable to a valid MySql/MariaDB connection string. Make sure that the database you put in the connection string does not already exist. You can also set the `MIGRATIONDATABASE` connection string variable if you plan to create new EF Core migrations. Note that this database will be recreated every time you create a migration, so it should never be used to store information.
+   ```bash
+   git clone https://github.com/KuchikiRenji/Onyix.git
+   cd Onyix
+   dotnet restore
+   ```
 
-Finally, hit F5 (or type `dotnet run`) and you're debugging!
+2. **Set configuration**  
+   Use environment variables or [user secrets](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets). From the **Onyix** project directory:
 
-## 2. Debugging containers
+   ```bash
+   dotnet user-secrets set "TOKEN" "YOUR_DISCORD_BOT_TOKEN"
+   dotnet user-secrets set "DATABASE" "Server=host;Database=onyix;User=user;Password=pass;"
+   ```
 
-Prerequisites:
+   For local testing you can set `GUILD` to your test server ID so slash commands register there immediately.
 
-- Docker (Docker Desktop if using VS)
+3. **Run the bot**
 
-**Visual Studio:**
-Select the debug target drop down, and select the `Docker` profile from the list. You can then either click Debug or press F5 to begin debugging within the container.
+   ```bash
+   cd Onyix
+   dotnet run
+   ```
 
-**CLI:**
-Open a terminal in the Onyix project folder, and type `dotnet run --launch-profile Docker`.
+   Or press **F5** in Visual Studio.
 
-## 3. Deploying containers
+---
 
-Prerequisites:
+## Configuration
 
-- Docker (Docker Desktop if using VS)
-- Server with Docker and MariaDB
+| Variable             | Required | Description                                      |
+|----------------------|----------|--------------------------------------------------|
+| `TOKEN`              | Yes      | Your [Discord bot token](https://discord.com/developers/applications) |
+| `DATABASE`           | Yes      | MySQL/MariaDB connection string; database will be created if missing |
+| `GUILD`              | No       | Guild ID for instant slash command registration (dev only) |
+| `MIGRATIONDATABASE`  | No       | Separate connection string for EF Core migrations |
 
-Right-click the Onyix project and select `Build Docker Image`, or type `docker build` in a terminal from within the project directory.
+**Security:** Never commit `TOKEN` or `DATABASE`. Use user secrets or environment variables. Do not set `GUILD` in production.
 
-Copy the newly created image onto your server via your preferred means, and create a new container. Add the `TOKEN` and `DATABASE` strings as environment variables. DO NOT include the `GUILD` string in a production deployment.
+---
 
-## 4. Variables
+## Debugging with Docker
 
-| **Name**          | **Optional** | **Purpose**                           |
-| ----------------- | ------------ | ------------------------------------- |
-| TOKEN             | No           | Discord account token                 |
-| GUILD             | Yes          | Debug guild ID                        |
-| DATABASE          | No           | Database connection string            |
-| MIGRATIONDATABASE | Yes          | Migrations database connection string |
+- **Visual Studio:** Choose the **Docker** launch profile from the debug target dropdown, then start debugging (F5).
+- **CLI:** From the `Onyix` project folder:
+
+  ```bash
+  dotnet run --launch-profile Docker
+  ```
+
+Requires Docker (or Docker Desktop on Windows).
+
+---
+
+## Deploying with Docker
+
+1. Build the image from the **Onyix** project directory:
+
+   ```bash
+   docker build -t onyix .
+   ```
+
+2. On your server (with Docker and MariaDB/MySQL), create a container and pass `TOKEN` and `DATABASE` as environment variables. Do **not** set `GUILD` in production.
+
+---
+
+## Environment Variables
+
+| Name                 | Optional | Purpose                               |
+|----------------------|----------|----------------------------------------|
+| `TOKEN`              | No       | Discord bot token                     |
+| `GUILD`              | Yes      | Debug guild ID (dev only)              |
+| `DATABASE`           | No       | MySQL/MariaDB connection string        |
+| `MIGRATIONDATABASE`  | Yes      | Connection string for EF migrations   |
+
+---
+
+## Contributing & License
+
+- **License:** [GNU GPL v3](LICENSE.md)  
+- Before contributing, read [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Author & Contact
+
+**Onyix** is maintained by **KuchikiRenji**.
+
+| Contact        | Value                  |
+|----------------|------------------------|
+| **GitHub**     | [KuchikiRenji](https://github.com/KuchikiRenji) |
+| **Email**      | KuchikiRenji@outlook.com |
+| **Discord**    | kuchiki_renji          |
+
+For bugs, feature ideas, or contributions, open an [issue](https://github.com/KuchikiRenji/Onyix/issues) or a pull request.
+
+---
+
+*Onyix — C# Discord bot • DSharpPlus • Open source • Leveling • Slash commands*
